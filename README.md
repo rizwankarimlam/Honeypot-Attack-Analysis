@@ -4,7 +4,7 @@ Final-year project (CSE, Daffodil International University, 2026) by **Md Rizwan
 
 An end-to-end, reproducible pipeline that captures SSH attacks with a **Cowrie** honeypot, stores and visualises them with the **ELK stack** in an isolated Docker lab, turns raw logs into labelled sessions, and evaluates machine-learning models for **early attack-type detection** on a large public Cowrie dataset (222,767 real sessions). Two live demos are included: an SSH-lab dashboard and a three-part localhost web-attack demo.
 
-**Live demo (runs in your browser, nothing is sent anywhere):** https://YOUR-USERNAME.github.io/honeypot-attack-analysis/ (served from `docs/index.html` with GitHub Pages)
+**Live demo (runs in your browser, nothing is sent anywhere):** https://rizwankarimlam.github.io/Honeypot-Attack-Analysis/ (served from `docs/index.html` with GitHub Pages)
 
 > **Honest scope.** All reported ML results come from the public CyberLab dataset. Traffic from the own lab is *simulated* (a script) and only demonstrates that the pipeline works. Session labels are rule-based.
 
