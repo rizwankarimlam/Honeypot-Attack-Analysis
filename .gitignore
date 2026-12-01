@@ -1,0 +1,23 @@
+# data (large / third-party; download with src/download_cyberlab.py)
+cyberlab_data/
+*.json.gz
+sessions*.csv
+cowrie_lab.json
+results_*/
+# runtime files
+web_events.jsonl
+__pycache__/
+*.pyc
+# pickled models (use the JSON export instead)
+*.joblib
+*.pkl
+# personal / secrets
+me.png
+me.jpg
+.env
+.wslconfig
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

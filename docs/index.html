@@ -1,0 +1,295 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Honeypot Web Attack Demo (browser version)</title>
+<style>
+:root{--bg:#0b1220;--panel:#111b2e;--line:#1f2d47;--ink:#e6edf7;--mut:#8da2c0;--acc:#14b8a6;--acc2:#38bdf8;--hi:#f43f5e;--me:#f59e0b;--lo:#38bdf8}
+*{box-sizing:border-box}body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:16px}
+header{display:flex;justify-content:space-between;align-items:center;padding:16px 32px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,#0b1220,#0d2a33)}
+header h1{margin:0;font-size:26px;color:#fff}header h1 b{color:var(--acc)}header small{color:#9fb4d1}
+.me{display:flex;align-items:center;gap:10px;font-size:14px;line-height:1.25}.me img{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--acc)}
+.me small{font-size:12px}
+main{max-width:1500px;margin:auto;padding:22px 32px}.row{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;flex:1;min-width:300px}
+.card h2{margin:0 0 12px;font-size:17px;color:var(--acc2);font-weight:600}
+.kl{color:var(--mut);font-size:13px;text-transform:uppercase;letter-spacing:1px}.kv{font-size:46px;font-weight:700;color:var(--acc);line-height:1.1}
+select{padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:15px}
+.bar{display:flex;align-items:center;margin:6px 0;font-size:15px}.bar span.n{width:46%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar i{display:block;height:16px;background:var(--acc);border-radius:4px;margin:0 8px}.bar b{color:var(--acc2)}
+.chip{display:inline-block;padding:2px 10px;border-radius:12px;font-size:13px;font-weight:700;color:#0b1220}
+.High{background:var(--hi)}.Medium{background:var(--me)}.Low{background:var(--lo)}.None{background:#64748b}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;color:var(--mut);padding:5px 8px;font-weight:600}
+td{padding:5px 8px;border-top:1px solid var(--line);max-width:430px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl{display:flex;align-items:flex-end;gap:3px;height:200px}.tl>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;min-width:4px}
+.tl .a{background:var(--hi)}.tl .g{background:#3b4d6b}.donut{width:210px;height:210px;border-radius:50%;position:relative;flex:none}
+.donut:after{content:"";position:absolute;inset:48px;background:var(--panel);border-radius:50%}
+.dc{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:1;font-size:26px;font-weight:700;flex-direction:column}
+.dc small{font-size:12px;color:var(--mut);font-weight:400}.leg div{margin:5px 0;font-size:14px;display:flex;gap:8px;align-items:center}.leg u{width:12px;height:12px;border-radius:3px;display:inline-block}
+.note{color:var(--mut);font-size:13px}footer{padding:22px;border-top:1px solid var(--line);color:var(--mut);font-size:14px;text-align:center}
+footer a{color:var(--acc2);text-decoration:none;margin:0 8px}
+.site{background:#f5f7fb;color:#1f2937;border-radius:8px;overflow:hidden;min-height:300px}
+.snav{background:#1e3a8a;color:#fff;padding:10px 16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}.snav b{margin-right:auto;font-size:18px}.snav a{color:#dbeafe;text-decoration:none;cursor:pointer}
+.smain{padding:16px}.smain h3{margin:0 0 10px}.smain a{color:#1d4ed8;cursor:pointer}.smain input{padding:8px;border:1px solid #cbd5e1;border-radius:6px;margin:3px 0;width:200px}
+.smain button{padding:8px 16px;background:#1e3a8a;color:#fff;border:0;border-radius:6px;cursor:pointer}.serr{color:#b91c1c}.anav{background:#e0e7ff;padding:8px;border-radius:6px}
+.st{border-collapse:collapse;width:100%}.st td,.st th{border:1px solid #e2e8f0;padding:6px;text-align:left;max-width:none;white-space:normal;color:#1f2937}.st th{color:#1f2937}
+.sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}.sp{background:#fff;border-radius:8px;padding:10px;box-shadow:0 1px 3px #0002}.smain pre{background:#e2e8f0;padding:8px;border-radius:6px;overflow:auto}
+.ab{display:flex;gap:6px;align-items:center;margin-bottom:8px}.ab input{flex:1;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:15px}
+.abtn{background:var(--hi);color:#fff;border:0;border-radius:8px;padding:9px 14px;font-size:15px;font-weight:600;cursor:pointer;margin:3px 4px 3px 0}.abtn.alt{background:#7c2d12}.abtn.gr{background:#334155}.abtn:disabled{background:#475569;cursor:default}
+#alog{background:#0a0508;color:#fda4af;padding:10px;border-radius:8px;font-size:12px;height:150px;overflow:auto;white-space:pre-wrap;word-break:break-all;margin:8px 0 0;font-family:Consolas,monospace}
+.kpi{font-size:30px;font-weight:700;color:var(--hi)}.wide{flex:1.4}
+@media(max-width:700px){main{padding:14px}.sgrid{grid-template-columns:1fr 1fr}}
+</style>
+<header><div><h1>Honeypot <b>Web Dashboard</b></h1><small>Intelligent Honeypot-Based Attack Detection and Analysis | live view of attacks on the demo website (browser version)</small></div>
+</header>
+<main>
+<div class=card style="margin-bottom:16px"><h2>Live demo: a honeypot lab in your browser</h2>
+<p class=note style="font-size:14px;margin:0">This page runs three cooperating parts entirely in your browser: <b>1)</b> a decoy website (Acme Shop), <b>2)</b> a separate attacker console that attacks it, and <b>3)</b> the honeypot dashboard below that detects and classifies every request. Try it: press <b>Full sweep</b> or <b>Post-login session</b>, or type your own attack in the website's address bar (for example <code>/search?q=' OR 1=1 --</code>). Nothing is sent over the network and no real system is attacked. Detection is rule-based (regular expressions), not machine learning. A planted weak login (<code>admin</code> / <code>admin123</code>) opens a fake admin panel. The full project (Cowrie SSH honeypot, ELK, ML evaluation on 222,767 real sessions) is on GitHub.</p></div>
+<div class=row>
+<div class="card wide"><h2>1. Demo website (target)</h2>
+<div class=ab><input id=addr value="/" aria-label="address"><button class="abtn gr" id=go>Go</button><span class=note id=code></span></div>
+<div class=site id=site></div></div>
+<div class=card id=atkCard><h2>2. Attacker console (red team)</h2>
+<span class=kpi id=lt>-</span> <span class=note>&nbsp;distinct attack requests in the library &nbsp;(<span id=lb></span>)</span>
+<div style="margin:10px 0"><button class="abtn alt" data-run=sweep>Full sweep: send EVERY attack once</button><button class="abtn alt" data-run=postlogin>Post-login session</button></div>
+<div style="margin:6px 0">Requests: <input id=n type=number value=30 min=1 max=5000 style="width:90px;padding:7px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)"></div>
+<div><button class=abtn data-run=scan>Path scan</button><button class=abtn data-run=brute>Login brute force</button><button class=abtn data-run=sqli>SQL injection</button><button class=abtn data-run=xss>XSS</button><button class=abtn data-run=trav>Path traversal</button><button class="abtn alt" data-run=mixed>Mixed</button></div>
+<div style="margin-top:10px" class=note>Manual request (you are the attacker):</div>
+<div class=ab><select id=mm><option>GET<option>POST</select><input id=mp value="/search?q=' OR 1=1 --" aria-label="path"><input id=mb placeholder="POST body e.g. username=admin&password=admin123" aria-label="body"><button class=abtn id=send>Send</button></div>
+<div class=note id=mr></div>
+<div style="margin-top:8px"><b>Progress:</b> <span id=prog>idle</span> &nbsp;<button class="abtn gr" id=rst>Reset all data</button></div>
+<pre id=alog>(no attack yet)</pre></div></div>
+<div class=row><div class=card style="flex:none;min-width:0">Window: <select id=w onchange=tick()><option value=5>5 min<option value=15 selected>15 min<option value=60>1 hour<option value=0>All</select></div>
+<div class=card><div class=kl>Requests to website</div><div class=kv id=k1>-</div></div>
+<div class=card><div class=kl>Attacks detected</div><div class=kv id=k2 style="color:var(--hi)">-</div></div>
+<div class=card><div class=kl>Attacks in last minute</div><div class=kv id=k3>-</div></div>
+<div class=card><div class=kl>Threat level</div><div class=kv id=k4>-</div></div>
+<div class=card><div class=kl>Logins that succeeded</div><div class=kv id=k5>-</div><div class=note>Only the planted weak login admin / admin123 works.</div></div>
+<div class=card><div class=kl>Actions after login</div><div class=kv id=k6 style="color:var(--hi)">-</div><div class=note>Clicks inside the fake admin panel by someone who got in.</div></div></div>
+<div class=row><div class=card style="flex:2"><h2>Requests over time (last 5 min, 10 s buckets)</h2><div class=tl id=tl></div>
+<div class=note style="margin-top:8px"><u style="background:var(--hi);width:12px;height:12px;display:inline-block"></u> attack &nbsp; <u style="background:#3b4d6b;width:12px;height:12px;display:inline-block"></u> normal visitor</div></div>
+<div class=card><h2>Request types</h2><div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap"><div class=donut id=dn><div class=dc><span id=dt>0</span><small>requests</small></div></div><div class=leg id=lg></div></div></div></div>
+<div class=row><div class=card style="flex:2"><h2>Alerts (rule-based)</h2><table id=al></table></div><div class=card><h2>Most targeted pages</h2><div id=pp></div></div></div>
+<div class=row><div class=card><h2>Credentials tried on the login form</h2><div id=cc></div></div><div class=card><h2>Attacker tools (User-Agent)</h2><div id=ua></div></div></div>
+<div class=card><h2>Live request log (newest first)</h2><div style="overflow:auto"><table id=rl></table></div></div>
+</main>
+<footer>&copy; 2026 Rizwan Karim Lam, Daffodil International University.
+<a href="https://www.linkedin.com/in/rizwan-karim-lam/" target=_blank rel=noopener>LinkedIn</a> | <a href="https://github.com/rizwankarimlam" target=_blank rel=noopener>GitHub</a></footer>
+<script>
+/* ===== Browser-only engine: same detection rules as demo_site.py, same attack library as attacker_console.py ===== */
+const SQLI=/('|")\s*(or|and)\s|union\s+select|--\s|;--|sleep\(|information_schema|drop\s+table|or\s+1\s*=\s*1/i;
+const XSS=/<\s*script|on(error|load|focus|click|mouseover)\s*=|javascript:/i;
+const TRAV=/\.\.\/|\.\.\\|\.\.%2f|\/etc\/(passwd|shadow|hosts)|boot\.ini|win\.ini/i;
+const SENS_RE=/(\.env|\.git|\.svn|\.ht(access|passwd)|wp-login|wp-admin|wp-config|xmlrpc|phpmyadmin|adminer|backup|\.sql|dump|config\.(php|json|yml|bak)|web\.config|server-(status|info)|\.aws|\.ssh|id_rsa|actuator|phpinfo|shell\.php|c99|cgi-bin|\.bak|\.old|^\/console|^\/debug|\/admin\.php|^\/admin\/)/i;
+const SENSITIVE=["/.env","/.git","/wp-login.php","/wp-admin","/phpmyadmin","/backup","/config","/server-status","/admin.php","/xmlrpc.php","/.aws","/id_rsa","/db.sql","/console"];
+const PANEL=new Set(["/admin/panel","/admin/users","/admin/orders","/admin/settings","/admin/export","/admin/upload","/admin/logout"]);
+const SEV={sql_injection:"High",path_traversal:"High",xss:"Medium",login_bruteforce:"Medium",recon_scan:"Low",post_login_activity:"High"};
+const ORDER=["High","Medium","Low"];
+const PRODUCTS={1:["Laptop Pro 14","$899"],2:["Wireless Mouse","$19"],3:["USB-C Dock","$59"],4:["Mechanical Keyboard","$79"],5:["27-inch Monitor","$229"],6:["Webcam HD","$39"]};
+const USERS_T=[["1","admin","admin@acme.invalid","Administrator"],["2","jdoe","jdoe@acme.invalid","Customer"],["3","asmith","asmith@acme.invalid","Customer"],["4","support","support@acme.invalid","Staff"],["5","guest","guest@acme.invalid","Customer"]];
+const ORDERS_T=[["1001","jdoe","Laptop Pro 14","$899","Shipped"],["1002","asmith","Wireless Mouse","$19","Paid"],["1003","guest","USB-C Dock","$59","Pending"],["1004","jdoe","Monitor 27in","$249","Delivered"]];
+
+function unquotePlus(s){s=s.replace(/\+/g," ");return s.replace(/%([0-9a-fA-F]{2})/g,(m,h)=>String.fromCharCode(parseInt(h,16)))}
+function classify(method,path,query,body,authed){
+  const text=unquotePlus(path+"?"+query+" "+body);
+  if(SQLI.test(text))return"sql_injection";
+  if(XSS.test(text))return"xss";
+  if(TRAV.test(text))return"path_traversal";
+  if(method==="POST"&&(path==="/login"||path==="/admin/login"))return"login_bruteforce";
+  if(authed&&PANEL.has(path))return"post_login_activity";
+  if(SENS_RE.test(path)||SENSITIVE.some(p=>path.toLowerCase().startsWith(p)))return"recon_scan";
+  return"normal";
+}
+function qs(s){const o={};for(const[k,v]of new URLSearchParams(s))(o[k]=o[k]||[]).push(v);return o}
+const first=(o,k)=>(o[k]&&o[k][0])||"";
+
+/* ---- fake website: returns {code, page:{title,blocks}, token?} ; page blocks are rendered with textContent only ---- */
+const SESS=new Set();
+function rnd16(){let s="";for(let i=0;i<16;i++)s+="0123456789abcdef"[Math.floor(Math.random()*16)];return s}
+const P=(title,blocks)=>({title,blocks});
+function panelPage(title,blocks){return P("Admin: "+title,[{t:"admin-nav"},{t:"h",x:title},...blocks])}
+function site(method,rawPath,body,token){
+  const qi=rawPath.indexOf("?");const path=qi<0?rawPath:rawPath.slice(0,qi),query=qi<0?"":rawPath.slice(qi+1);const q=qs(query);
+  if(method==="POST"&&(path==="/login"||path==="/admin/login")){
+    const f=qs(body);
+    if(first(f,"username")==="admin"&&first(f,"password")==="admin123"){const tok=rnd16();SESS.add(tok);
+      return{code:200,token:tok,page:P("Admin panel",[{t:"h",x:"Login successful"},{t:"p",x:"Welcome, admin. (Decoy panel: nothing real here.)"},{t:"links",l:[["Open the admin panel","/admin/panel"]]}])}}
+    return{code:401,page:P("Admin login",[{t:"h",x:"Admin login"},{t:"err",x:"Invalid username or password."},{t:"links",l:[["Try again","/admin"]]}])}
+  }
+  if(PANEL.has(path)){
+    if(!SESS.has(token))return{code:302,page:P("Redirect",[{t:"p",x:"Redirecting to /admin ..."}]),redirect:"/admin"};
+    if(path==="/admin/panel")return{code:200,page:panelPage("Dashboard",[{t:"p",x:"Orders today: 12   New users: 3   Revenue: $1,426"},{t:"p",x:"All data on this panel is fake."}])};
+    if(path==="/admin/users")return{code:200,page:panelPage("Users",[{t:"table",h:["ID","Username","Email","Role"],r:USERS_T}])};
+    if(path==="/admin/orders")return{code:200,page:panelPage("Orders",[{t:"table",h:["Order","User","Item","Total","Status"],r:ORDERS_T}])};
+    if(path==="/admin/settings")return{code:200,page:panelPage("Settings",[{t:"p",x:"Site name: Acme Shop. Admin email: admin@acme.invalid. Maintenance mode: off."},{t:"p",x:"Read-only in this demo."}])};
+    if(path==="/admin/export")return{code:200,page:panelPage("Export customers",[{t:"p",x:"customers.csv (fake data):"},{t:"pre",x:"id,username,email\n"+USERS_T.map(u=>u.slice(0,3).join(",")).join("\n")}])};
+    if(path==="/admin/upload"){
+      if(method==="POST"){const n=(first(qs(body),"filename")||"file").slice(0,60);return{code:200,page:panelPage("Upload",[{t:"p",x:"File "+n+" received. (Nothing is saved: this is a decoy.)"}])}}
+      return{code:200,page:panelPage("Upload",[{t:"form",id:"upload",action:"/admin/upload",method:"POST",f:["filename"],b:"Upload"}])}}
+    if(path==="/admin/logout"){SESS.delete(token);return{code:200,page:P("Logged out",[{t:"h",x:"You have been logged out"},{t:"links",l:[["Home","/"]]}])}}
+  }
+  if(path==="/")return{code:200,page:P("Home",[{t:"h",x:"Welcome to Acme Shop"},{t:"p",x:"Quality electronics at fair prices."},{t:"form",id:"search",action:"/search",method:"GET",f:["q"],b:"Search"},{t:"cards",l:Object.entries(PRODUCTS).map(([i,v])=>[v[0],v[1],"/products?id="+i])}])};
+  if(path==="/products"){const id=parseInt(first(q,"id")||"1",10);const p=PRODUCTS[id];
+    if(!p)return{code:404,page:P("Not found",[{t:"h",x:"Product not found"}])};
+    return{code:200,page:P(p[0],[{t:"h",x:p[0]},{t:"p",x:"Price: "+p[1]},{t:"p",x:"In stock. Ships in 2 days."}])}}
+  if(path==="/search")return{code:200,page:P("Search",[{t:"h",x:"Search results"},{t:"p",x:"No products found for: "+first(q,"q").slice(0,80)}])};
+  if(path==="/about")return{code:200,page:P("About",[{t:"h",x:"About Acme"},{t:"p",x:"A fictional company used to demonstrate honeypot-based attack detection."}])};
+  if(path==="/contact")return{code:200,page:P("Contact",[{t:"h",x:"Contact"},{t:"p",x:"support@acme.invalid"}])};
+  if(path==="/admin"||path==="/login")return{code:200,page:P("Admin login",[{t:"h",x:"Admin login"},{t:"form",id:"login",action:"/login",method:"POST",f:["username","password"],b:"Sign in"}])};
+  return{code:404,page:P("Not found",[{t:"h",x:"404 - Page not found"}])};
+}
+
+/* ---- event log (replaces web_events.jsonl) + request pipeline ---- */
+const EVENTS=[];
+const pad=n=>String(n).padStart(2,"0");
+function request(method,rawPath,body,ua,token){
+  body=body||"";
+  const qi=rawPath.indexOf("?");const path=qi<0?rawPath:rawPath.slice(0,qi);let query=qi<0?"":rawPath.slice(qi+1);
+  const authed=SESS.has(token)&&PANEL.has(path);
+  const res=site(method,rawPath,body,token);
+  const form=qs(body);
+  if(method==="POST"&&path==="/admin/upload")query="file="+first(form,"filename").slice(0,60);
+  const d=new Date();
+  EVENTS.push({ts:d.getTime()/1000,t:pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds()),src_ip:"127.0.0.1",method,path:path.slice(0,120),query:query.slice(0,200),user_agent:ua,
+    username:first(form,"username").slice(0,60),password:first(form,"password").slice(0,60),attack_type:classify(method,path,query,body,authed),status:res.code});
+  if(EVENTS.length>5000)EVENTS.splice(0,EVENTS.length-5000);
+  return res;
+}
+
+/* ---- dashboard analytics (port of analyze() in web_dashboard.py) ---- */
+function topN(arr,n){const m=new Map();for(const k of arr)m.set(k,(m.get(k)||0)+1);return[...m.entries()].filter(e=>e[0]).sort((a,b)=>b[1]-a[1]).slice(0,n||8).map(e=>[e[0],e[1]])}
+function dec(s){try{return decodeURIComponent(s)}catch(e){return s}}
+function analyzeLocal(w){
+  const now=Date.now()/1000;let ev=EVENTS;if(w)ev=ev.filter(e=>now-e.ts<=w*60);
+  const atk=ev.filter(e=>e.attack_type!=="normal");
+  const tl=Array.from({length:30},()=>[0,0]);
+  for(const e of ev){const i=29-Math.floor((now-e.ts)/10);if(i>=0&&i<30)tl[i][e.attack_type!=="normal"?0:1]++}
+  const alerts=[];
+  for(const t of Object.keys(SEV)){const es=atk.filter(e=>e.attack_type===t);
+    if(es.length){const l=es[es.length-1];const ex=dec(l.path+(l.query?"?"+l.query:""));alerts.push({sev:SEV[t],type:t,count:es.length,last:l.t,example:ex.slice(0,90)})}}
+  alerts.sort((a,b)=>ORDER.indexOf(a.sev)-ORDER.indexOf(b.sev)||b.count-a.count);
+  const risk=alerts.some(a=>a.sev==="High")?"High":alerts.some(a=>a.sev==="Medium")?"Medium":alerts.length?"Low":"None";
+  return{total:ev.length,attacks:atk.length,rate:atk.filter(e=>now-e.ts<=60).length,ips:new Set(atk.map(e=>e.src_ip)).size,risk,
+    succeeded:atk.filter(e=>e.attack_type==="login_bruteforce"&&e.status===200).length,postlogin:atk.filter(e=>e.attack_type==="post_login_activity").length,
+    types:topN(ev.map(e=>e.attack_type)),paths:topN(atk.map(e=>dec(e.path))),creds:topN(atk.filter(e=>e.attack_type==="login_bruteforce").map(e=>e.username+" / "+e.password)),
+    agents:topN(atk.map(e=>e.user_agent||"(none)")),timeline:tl,alerts,
+    recent:ev.slice(-16).reverse().map(e=>[e.t,e.method,dec(e.path+(e.query?"?"+e.query:"")),e.attack_type,SEV[e.attack_type]||"-",e.status])};
+}
+
+/* ---- attack library (port of attacker_console.py: 579 distinct requests) ---- */
+const RECON_FILES=[".env",".env.bak",".git/config",".git/HEAD",".svn/entries",".htaccess",".htpasswd","wp-config.php.bak","config.php","config.json","config.yml","web.config","backup.zip","backup.sql","db.sql","dump.sql","database.sql.gz",".aws/credentials",".ssh/id_rsa","id_rsa","phpinfo.php","adminer.php","shell.php","server-status","actuator/env"];
+const RECON_DIRS=["/","/old/","/backup/","/admin/"];
+const RECON_EXTRA=["/wp-login.php","/wp-admin/","/xmlrpc.php","/phpmyadmin/","/cgi-bin/test.cgi","/console","/debug"];
+const A_USERS=["admin","root","administrator","test","user","guest","manager","support","operator","webmaster","demo","info","sysadmin","backup","oracle"];
+const A_PASS=["admin","123456","password","admin123","letmein","qwerty","root","toor","12345678","welcome","123456789","111111","abc123","password1","changeme","iloveyou","000000","Passw0rd","secret","admin@123"];
+const SQLI_PAY=["1' OR '1'='1","1' OR 1=1 --","1 UNION SELECT username,password FROM users--","' UNION SELECT NULL,NULL--","admin'--","1; DROP TABLE users;--","1' AND SLEEP(5)--","1' AND 1=1 --","' OR 'a'='a","1 AND (SELECT COUNT(*) FROM information_schema.tables)>0","1' UNION SELECT table_name FROM information_schema.tables--","x' OR 1=1;--"];
+const SQLI_AT=["/products?id=","/search?q=","/item?id=","/category?name=","/user?id=","/order?ref="];
+const XSS_PAY=["<script>alert(1)<\/script>","<img src=x onerror=alert(1)>","<svg onload=alert(1)>","javascript:alert(document.cookie)","<body onload=alert(1)>","\"><script>alert(document.domain)<\/script>","<iframe src=javascript:alert(1)>","<input onfocus=alert(1) autofocus>","<a onclick=alert(1)>x</a>","<div onmouseover=alert(1)>x</div>"];
+const XSS_AT=["/search?q=","/comment?text=","/contact?name=","/products?review=","/feedback?msg="];
+const TRAV_PAY=["../../etc/passwd","../../../etc/passwd","....//....//etc/passwd","..%2f..%2fetc%2fpasswd","%2e%2e/%2e%2e/etc/passwd","../../boot.ini","../../etc/shadow","..\\..\\windows\\win.ini","../../../../etc/hosts","../../../../windows/win.ini"];
+const TRAV_AT=["/download?file=","/static/","/view?page=","/include?path=","/image?name="];
+const LIB={scan:[],brute:[],sqli:[],xss:[],trav:[]};
+for(const d of RECON_DIRS)for(const f of RECON_FILES)LIB.scan.push(["GET",d+f,null]);
+for(const p of RECON_EXTRA)LIB.scan.push(["GET",p,null]);
+for(const u of A_USERS)for(const p of A_PASS)LIB.brute.push(["POST","/login","username="+encodeURIComponent(u)+"&password="+encodeURIComponent(p)]);
+for(const a of SQLI_AT)for(const p of SQLI_PAY)LIB.sqli.push(["GET",a+p,null]);
+for(const a of XSS_AT)for(const p of XSS_PAY)LIB.xss.push(["GET",a+p,null]);
+for(const a of TRAV_AT)for(const p of TRAV_PAY)LIB.trav.push(["GET",a+p,null]);
+const LIB_TOTAL=Object.values(LIB).reduce((s,v)=>s+v.length,0);
+const NORMAL=["/","/about","/contact","/products?id=1","/products?id=2","/products?id=3","/admin"].map(p=>["GET",p,null]);
+const ATTACKER_UA="ThesisLabAttackConsole/1.0";
+const POSTLOGIN=[["GET","/admin/panel",null],["GET","/admin/users",null],["GET","/admin/orders",null],["GET","/admin/settings",null],["GET","/admin/export",null],["GET","/admin/upload",null],["POST","/admin/upload","filename=c99_shell.php"],["POST","/admin/upload","filename=backdoor.php"],["GET","/admin/logout",null]];
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function plan(kind,n){
+  if(kind==="sweep")return shuffle(Object.entries(LIB).flatMap(([k,v])=>v.map(x=>[k,...x])));
+  const items=[];const mix=["scan","scan","scan","brute","brute","brute","sqli","sqli","xss","trav","normal"];
+  for(let i=0;i<n;i++){const k=kind==="mixed"?mix[Math.floor(Math.random()*mix.length)]:kind;const src=k==="normal"?NORMAL:LIB[k];const x=src[Math.floor(Math.random()*src.length)];items.push([k,...x])}
+  return items;
+}
+
+</script>
+<script>
+/* ===== UI glue for the website and attacker panels (all text set with textContent) ===== */
+const $$=id=>document.getElementById(id);
+let siteToken=null,atkToken=null,running=false;
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function link(txt,href){const a=el("a",null,txt);a.href="#";a.onclick=ev=>{ev.preventDefault();visit("GET",href)};return a}
+function renderPage(pg){
+  const box=$$("site");box.textContent="";
+  const nav=el("div","snav");nav.append(el("b",null,"Acme Shop"));[["Home","/"],["Products","/products?id=1"],["About","/about"],["Contact","/contact"],["Admin","/admin"]].forEach(l=>nav.append(link(l[0],l[1])));box.append(nav);
+  const main=el("div","smain");box.append(main);
+  for(const b of pg.blocks){
+    if(b.t==="h")main.append(el("h3",null,b.x));
+    else if(b.t==="p")main.append(el("p",null,b.x));
+    else if(b.t==="err")main.append(el("p","serr",b.x));
+    else if(b.t==="pre")main.append(el("pre",null,b.x));
+    else if(b.t==="links"){const d=el("p");b.l.forEach(l=>{d.append(link(l[0],l[1]));d.append(" ")});main.append(d)}
+    else if(b.t==="admin-nav"){const d=el("p","anav");d.append(el("b",null,"Admin panel (decoy)  "));[["Dashboard","/admin/panel"],["Users","/admin/users"],["Orders","/admin/orders"],["Settings","/admin/settings"],["Export","/admin/export"],["Upload","/admin/upload"],["Log out","/admin/logout"]].forEach(l=>{d.append(link(l[0],l[1]));d.append(" | ")});main.append(d)}
+    else if(b.t==="table"){const t=el("table","st");const h=el("tr");b.h.forEach(x=>h.append(el("th",null,x)));t.append(h);b.r.forEach(r=>{const tr=el("tr");r.forEach(c=>tr.append(el("td",null,c)));t.append(tr)});main.append(t)}
+    else if(b.t==="cards"){const g=el("div","sgrid");b.l.forEach(c=>{const d=el("div","sp");d.append(el("b",null,c[0]),el("br"),c[1],el("br"),link("View",c[2]));g.append(d)});main.append(g)}
+    else if(b.t==="form"){
+      const f=el("form");const inputs={};
+      b.f.forEach(n=>{const i=el("input");i.name=n;i.placeholder=n;if(n==="password")i.type="password";inputs[n]=i;f.append(i," ")});
+      const btn=el("button",null,b.b);btn.type="submit";f.append(btn);
+      f.onsubmit=ev=>{ev.preventDefault();const u=new URLSearchParams();b.f.forEach(n=>u.set(n,inputs[n].value));
+        if(b.method==="GET")visit("GET",b.action+"?"+u.toString());else visit("POST",b.action,u.toString())};
+      main.append(f)}
+  }
+}
+function visit(method,path,body){
+  const res=request(method,path,body||"","Visitor browser (demo)",siteToken);
+  if(res.token)siteToken=res.token;
+  if(res.redirect)return visit("GET",res.redirect);
+  $$("addr").value=path;$$("code").textContent="HTTP "+res.code;renderPage(res.page);refreshDash();
+}
+function refreshDash(){if(typeof tick==="function")tick()}
+function setBusy(b){running=b;document.querySelectorAll("#atkCard button").forEach(x=>{if(x.id!=="rst")x.disabled=b})}
+function atkLog(lines){$$("alog").textContent=lines.join("\n")}
+function run(kind){
+  if(running)return;setBusy(true);const log=[];
+  if(kind==="postlogin"){
+    const steps=[["POST","/login","username=admin&password=admin123"],...POSTLOGIN];let i=0;atkToken=null;
+    const next=()=>{if(i>=steps.length){$$("prog").textContent="done: "+steps.length+" requests";setBusy(false);refreshDash();return}
+      const[m,p,b]=steps[i++];const r=request(m,p,b||"",ATTACKER_UA,atkToken);if(r.token)atkToken=r.token;
+      log.push("["+i+"/"+steps.length+"] "+m+" "+p+(b?"  ["+b+"]":"")+"  ->  "+r.code);atkLog(log.slice(-8));$$("prog").textContent=i+" / "+steps.length;refreshDash();setTimeout(next,350)};
+    next();return}
+  const n=Math.max(1,Math.min(5000,parseInt($$("n").value,10)||30));const items=plan(kind,n);let i=0;
+  const timer=setInterval(()=>{
+    for(let c=0;c<6&&i<items.length;c++,i++){const[k,m,p,b]=items[i];const r=request(m,p,b||"",ATTACKER_UA,null);if(i>=items.length-8)log.push("["+(i+1)+"/"+items.length+"] "+k+" "+m+" "+p+(b?"  ["+b+"]":"")+"  ->  "+r.code)}
+    $$("prog").textContent=i+" / "+items.length;atkLog(log.slice(-8));
+    if(i>=items.length){clearInterval(timer);setBusy(false);refreshDash()}else if(i%60===0)refreshDash()},25);
+}
+function manual(){
+  const r=request($$("mm").value,$$("mp").value||"/",$$("mb").value,ATTACKER_UA,atkToken);if(r.token)atkToken=r.token;
+  const t=r.page.blocks.map(b=>b.x||"").join(" ").slice(0,140);$$("mr").textContent="Response "+r.code+(r.redirect?" (redirect to "+r.redirect+")":"")+": "+t;refreshDash();
+}
+function resetAll(){EVENTS.length=0;SESS.clear();siteToken=null;atkToken=null;$$("prog").textContent="idle";atkLog(["(no attack yet)"]);$$("mr").textContent="";refreshDash();visit("GET","/");EVENTS.length=0;refreshDash()}
+window.addEventListener("DOMContentLoaded",()=>{
+  $$("lt").textContent=LIB_TOTAL;$$("lb").textContent=Object.entries(LIB).map(e=>e[0]+": "+e[1].length).join(" | ");
+  $$("go").onclick=()=>visit("GET",$$("addr").value||"/");$$("addr").onkeydown=e=>{if(e.key==="Enter")visit("GET",$$("addr").value||"/")};
+  document.querySelectorAll("[data-run]").forEach(b=>b.onclick=()=>run(b.dataset.run));
+  $$("send").onclick=manual;$$("rst").onclick=resetAll;
+  visit("GET","/");EVENTS.length=0;refreshDash();
+});
+
+</script>
+<script>
+const $=id=>document.getElementById(id);
+const COL={sql_injection:'#f43f5e',xss:'#f59e0b',path_traversal:'#a78bfa',login_bruteforce:'#38bdf8',recon_scan:'#14b8a6',post_login_activity:'#e879f9',normal:'#64748b'};
+function bars(el,rows,colors){const m=Math.max(1,...rows.map(r=>r[1]));el.textContent='';if(!rows.length){el.textContent='no data yet';el.className='note';return}el.className='';
+ rows.forEach(r=>{const d=document.createElement('div');d.className='bar';const n=document.createElement('span');n.className='n';n.textContent=r[0];n.title=r[0];
+  const i=document.createElement('i');i.style.width=Math.max(4,Math.round(r[1]/m*150))+'px';if(colors&&COL[r[0]])i.style.background=COL[r[0]];const b=document.createElement('b');b.textContent=r[1];d.append(n,i,b);el.append(d)})}
+function chip(t){const s=document.createElement('span');s.className='chip '+t;s.textContent=t;return s}
+function table(el,head,rows,fmt){el.textContent='';const h=document.createElement('tr');head.forEach(x=>{const th=document.createElement('th');th.textContent=x;h.append(th)});el.append(h);
+ rows.forEach(r=>{const tr=document.createElement('tr');r.forEach((c,i)=>{const td=document.createElement('td');const f=fmt&&fmt(c,i,r);if(f instanceof Node)td.append(f);else{td.textContent=c;td.title=c}tr.append(td)});el.append(tr)})}
+async function tick(){try{const s=analyzeLocal(+$('w').value);
+ $('k1').textContent=s.total;$('k2').textContent=s.attacks;$('k3').textContent=s.rate;$('k5').textContent=s.succeeded;$('k6').textContent=s.postlogin;
+ const k4=$('k4');k4.textContent='';k4.append(chip(s.risk));k4.firstChild.style.fontSize='26px';k4.firstChild.style.padding='4px 18px';
+ const mx=Math.max(1,...s.timeline.map(b=>b[0]+b[1]));$('tl').textContent='';
+ s.timeline.forEach(b=>{const c=document.createElement('div');const g=document.createElement('div');g.className='g';g.style.height=(b[1]/mx*190)+'px';const a=document.createElement('div');a.className='a';a.style.height=(b[0]/mx*190)+'px';c.title=b[0]+' attacks, '+b[1]+' normal';c.append(g,a);$('tl').append(c)});
+ let acc=0,tot=s.types.reduce((x,y)=>x+y[1],0),stops=[];s.types.forEach(t=>{const p=acc/Math.max(1,tot)*100;acc+=t[1];stops.push((COL[t[0]]||'#64748b')+' '+p+'% '+(acc/Math.max(1,tot)*100)+'%')});
+ $('dn').style.background=tot?'conic-gradient('+stops.join(',')+')':'#1f2d47';$('dt').textContent=tot;
+ $('lg').textContent='';s.types.forEach(t=>{const d=document.createElement('div');const u=document.createElement('u');u.style.background=COL[t[0]]||'#64748b';const x=document.createElement('span');x.textContent=t[0]+'  ';const b=document.createElement('b');b.textContent=t[1];d.append(u,x,b);$('lg').append(d)});
+ table($('al'),['Severity','Attack type','Count','Last seen','Example request'],s.alerts.map(a=>[a.sev,a.type,a.count,a.last,a.example]),(c,i)=>i===0?chip(c):null);
+ bars($('pp'),s.paths);bars($('cc'),s.creds);bars($('ua'),s.agents);
+ table($('rl'),['Time','Method','Request','Detected as','Severity','Status'],s.recent,(c,i)=>{if(i===3){const sp=document.createElement('span');sp.textContent=c;sp.style.color=COL[c]||'inherit';sp.style.fontWeight=600;return sp}if(i===4&&c!=='-')return chip(c);return null})
+}catch(e){}}
+tick();setInterval(tick,2000);
+</script>
