@@ -46,6 +46,9 @@ def build_library():
 
 LIB = build_library()
 NORMAL = [("GET", p, None) for p in ["/", "/about", "/contact", "/products?id=1", "/products?id=2", "/products?id=3", "/admin"]]
+LIB["honey"] = [("GET", "/robots.txt", None), ("GET", "/internal/credentials.txt", None), ("GET", "/backup/customers_full.sql", None),
+                ("GET", "/api/keys.json", None), ("GET", "/staff/passwords.txt", None),
+                ("POST", "/login", b"username=backup_admin&password=Backup%232024")]      # reuse of the credential found in the bait file
 LIB_TOTAL = sum(len(v) for v in LIB.values())
 
 def base_ok(target):
@@ -149,6 +152,7 @@ footer{padding:20px;text-align:center;color:var(--mut);font-size:13px;border-top
 <div class=atk><b>XSS</b><p>Sends script tags and event handlers.</p><button onclick="run('xss')">Run</button></div>
 <div class=atk><b>Path traversal</b><p>Tries ../../etc/passwd style paths.</p><button onclick="run('trav')">Run</button></div>
 <div class=atk><b>Post-login session</b><p>Logs in as admin/admin123, then browses the admin panel, exports data and uploads web-shell file names.</p><button class=sec onclick="run('postlogin')">Run</button></div>
+<div class=atk><b>Honeytoken hunt</b><p>Reads robots.txt, opens the bait files it lists (fake secrets) and tries the credential found in them.</p><button class=sec onclick="run('honey')">Run</button></div>
 <div class=atk><b>Mixed attack</b><p>A realistic blend of all of the above.</p><button class=sec onclick="run('mixed')">Run</button></div>
 </div></div>
 <div class=card><h2>Manual request (you are the attacker)</h2>

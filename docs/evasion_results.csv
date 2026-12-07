@@ -1,0 +1,144 @@
+category,technique,request,detected_any,detected_correct_class
+sql_injection,plain (baseline),/search?q=1' OR '1'='1,True,True
+sql_injection,plain (baseline),"/search?q=1 UNION SELECT username,password FROM users--",True,True
+sql_injection,plain (baseline),/search?q=1' AND SLEEP(5)--,True,True
+sql_injection,plain (baseline),/search?q=x' OR 1=1;--,True,True
+sql_injection,plain (baseline),/search?q=1; DROP TABLE users;--,True,True
+sql_injection,mixed case,/search?q=1' Or '1'='1,True,True
+sql_injection,mixed case,"/search?q=1 uNiOn sElEcT UsErNaMe,pAsSwOrD FrOm uSeRs--",True,True
+sql_injection,mixed case,/search?q=1' AnD SlEeP(5)--,True,True
+sql_injection,mixed case,/search?q=x' Or 1=1;--,True,True
+sql_injection,mixed case,/search?q=1; DrOp tAbLe uSeRs;--,True,True
+sql_injection,URL-encoded once,/search?q=1%27%20OR%20%271%27%3D%271,True,True
+sql_injection,URL-encoded once,/search?q=1%20UNION%20SELECT%20username%2Cpassword%20FROM%20users--,True,True
+sql_injection,URL-encoded once,/search?q=1%27%20AND%20SLEEP%285%29--,True,True
+sql_injection,URL-encoded once,/search?q=x%27%20OR%201%3D1%3B--,True,True
+sql_injection,URL-encoded once,/search?q=1%3B%20DROP%20TABLE%20users%3B--,True,True
+sql_injection,URL-encoded twice,/search?q=1%2527%2520OR%2520%25271%2527%253D%25271,False,False
+sql_injection,URL-encoded twice,/search?q=1%2520UNION%2520SELECT%2520username%252Cpassword%2520FROM%2520users--,True,True
+sql_injection,URL-encoded twice,/search?q=1%2527%2520AND%2520SLEEP%25285%2529--,True,True
+sql_injection,URL-encoded twice,/search?q=x%2527%2520OR%25201%253D1%253B--,True,True
+sql_injection,URL-encoded twice,/search?q=1%253B%2520DROP%2520TABLE%2520users%253B--,True,True
+sql_injection,space as +,/search?q=1'+OR+'1'='1,True,True
+sql_injection,space as +,"/search?q=1+UNION+SELECT+username,password+FROM+users--",True,True
+sql_injection,space as +,/search?q=1'+AND+SLEEP(5)--,True,True
+sql_injection,space as +,/search?q=x'+OR+1=1;--,True,True
+sql_injection,space as +,/search?q=1;+DROP+TABLE+users;--,True,True
+sql_injection,space as %09 (tab),/search?q=1'%09OR%09'1'='1,True,True
+sql_injection,space as %09 (tab),"/search?q=1%09UNION%09SELECT%09username,password%09FROM%09users--",True,True
+sql_injection,space as %09 (tab),/search?q=1'%09AND%09SLEEP(5)--,True,True
+sql_injection,space as %09 (tab),/search?q=x'%09OR%091=1;--,True,True
+sql_injection,space as %09 (tab),/search?q=1;%09DROP%09TABLE%09users;--,True,True
+sql_injection,space as /**/ comment,/search?q=1'/**/OR/**/'1'='1,False,False
+sql_injection,space as /**/ comment,"/search?q=1/**/UNION/**/SELECT/**/username,password/**/FROM/**/users--",True,True
+sql_injection,space as /**/ comment,/search?q=1'/**/AND/**/SLEEP(5)--,True,True
+sql_injection,space as /**/ comment,/search?q=x'/**/OR/**/1=1;--,True,True
+sql_injection,space as /**/ comment,/search?q=1;/**/DROP/**/TABLE/**/users;--,True,True
+sql_injection,keywords split by /**/ (payload also has other markers),"/search?q=1 UN/**/ION SEL/**/ECT username,password FROM users--",True,True
+sql_injection,keywords split by /**/ (payload also has other markers),/search?q=1' AND SL/**/EEP(5)--,True,True
+sql_injection,keywords split by /**/ (payload also has other markers),/search?q=1; DR/**/OP TA/**/BLE users;--,True,True
+xss,plain (baseline),/search?q=<script>alert(1)</script>,True,True
+xss,plain (baseline),/search?q=<img src=x onerror=alert(1)>,True,True
+xss,plain (baseline),/search?q=<svg onload=alert(1)>,True,True
+xss,plain (baseline),/search?q=<body onload=alert(1)>,True,True
+xss,plain (baseline),/search?q=<input onfocus=alert(1) autofocus>,True,True
+xss,mixed case,/search?q=<ScRiPt>aLeRt(1)</sCrIpT>,True,True
+xss,mixed case,/search?q=<ImG SrC=X OnErRoR=AlErT(1)>,True,True
+xss,mixed case,/search?q=<SvG OnLoAd=aLeRt(1)>,True,True
+xss,mixed case,/search?q=<BoDy oNlOaD=AlErT(1)>,True,True
+xss,mixed case,/search?q=<InPuT OnFoCuS=AlErT(1) aUtOfOcUs>,True,True
+xss,URL-encoded once,/search?q=%3Cscript%3Ealert%281%29%3C%2Fscript%3E,True,True
+xss,URL-encoded once,/search?q=%3Cimg%20src%3Dx%20onerror%3Dalert%281%29%3E,True,True
+xss,URL-encoded once,/search?q=%3Csvg%20onload%3Dalert%281%29%3E,True,True
+xss,URL-encoded once,/search?q=%3Cbody%20onload%3Dalert%281%29%3E,True,True
+xss,URL-encoded once,/search?q=%3Cinput%20onfocus%3Dalert%281%29%20autofocus%3E,True,True
+xss,URL-encoded twice,/search?q=%253Cscript%253Ealert%25281%2529%253C%252Fscript%253E,False,False
+xss,URL-encoded twice,/search?q=%253Cimg%2520src%253Dx%2520onerror%253Dalert%25281%2529%253E,False,False
+xss,URL-encoded twice,/search?q=%253Csvg%2520onload%253Dalert%25281%2529%253E,False,False
+xss,URL-encoded twice,/search?q=%253Cbody%2520onload%253Dalert%25281%2529%253E,False,False
+xss,URL-encoded twice,/search?q=%253Cinput%2520onfocus%253Dalert%25281%2529%2520autofocus%253E,False,False
+xss,space as +,/search?q=<img+src=x+onerror=alert(1)>,True,True
+xss,space as +,/search?q=<svg+onload=alert(1)>,True,True
+xss,space as +,/search?q=<body+onload=alert(1)>,True,True
+xss,space as +,/search?q=<input+onfocus=alert(1)+autofocus>,True,True
+xss,space as %09 (tab),/search?q=<img%09src=x%09onerror=alert(1)>,True,True
+xss,space as %09 (tab),/search?q=<svg%09onload=alert(1)>,True,True
+xss,space as %09 (tab),/search?q=<body%09onload=alert(1)>,True,True
+xss,space as %09 (tab),/search?q=<input%09onfocus=alert(1)%09autofocus>,True,True
+xss,space as /**/ comment,/search?q=<img/**/src=x/**/onerror=alert(1)>,True,True
+xss,space as /**/ comment,/search?q=<svg/**/onload=alert(1)>,True,True
+xss,space as /**/ comment,/search?q=<body/**/onload=alert(1)>,True,True
+xss,space as /**/ comment,/search?q=<input/**/onfocus=alert(1)/**/autofocus>,True,True
+path_traversal,plain (baseline),/view?page=../../etc/passwd,True,True
+path_traversal,plain (baseline),/view?page=../../boot.ini,True,True
+path_traversal,plain (baseline),/view?page=..\..\windows\win.ini,True,True
+path_traversal,plain (baseline),/view?page=../../../../etc/hosts,True,True
+path_traversal,plain (baseline),/view?page=../../etc/shadow,True,True
+path_traversal,mixed case,/view?page=../../eTc/pAsSwD,True,True
+path_traversal,mixed case,/view?page=../../bOoT.InI,True,True
+path_traversal,mixed case,/view?page=..\..\wInDoWs\wIn.iNi,True,True
+path_traversal,mixed case,/view?page=../../../../eTc/hOsTs,True,True
+path_traversal,mixed case,/view?page=../../eTc/sHaDoW,True,True
+path_traversal,URL-encoded once,/view?page=..%2F..%2Fetc%2Fpasswd,True,True
+path_traversal,URL-encoded once,/view?page=..%2F..%2Fboot.ini,True,True
+path_traversal,URL-encoded once,/view?page=..%5C..%5Cwindows%5Cwin.ini,True,True
+path_traversal,URL-encoded once,/view?page=..%2F..%2F..%2F..%2Fetc%2Fhosts,True,True
+path_traversal,URL-encoded once,/view?page=..%2F..%2Fetc%2Fshadow,True,True
+path_traversal,URL-encoded twice,/view?page=..%252F..%252Fetc%252Fpasswd,True,True
+path_traversal,URL-encoded twice,/view?page=..%252F..%252Fboot.ini,True,True
+path_traversal,URL-encoded twice,/view?page=..%255C..%255Cwindows%255Cwin.ini,True,True
+path_traversal,URL-encoded twice,/view?page=..%252F..%252F..%252F..%252Fetc%252Fhosts,True,True
+path_traversal,URL-encoded twice,/view?page=..%252F..%252Fetc%252Fshadow,True,True
+recon_scan,plain (baseline),/.env,True,True
+recon_scan,plain (baseline),/.git/config,True,True
+recon_scan,plain (baseline),/wp-config.php.bak,True,True
+recon_scan,plain (baseline),/phpmyadmin/,True,True
+recon_scan,plain (baseline),/backup.sql,True,True
+recon_scan,mixed case,/.eNv,True,True
+recon_scan,mixed case,/.gIt/cOnFiG,True,True
+recon_scan,mixed case,/Wp-cOnFiG.PhP.BaK,True,True
+recon_scan,mixed case,/PhPmYaDmIn/,True,True
+recon_scan,mixed case,/BaCkUp.sQl,True,True
+recon_scan,URL-encoded once,%2F.env,True,True
+recon_scan,URL-encoded once,%2F.git%2Fconfig,True,True
+recon_scan,URL-encoded once,%2Fwp-config.php.bak,True,True
+recon_scan,URL-encoded once,%2Fphpmyadmin%2F,True,True
+recon_scan,URL-encoded once,%2Fbackup.sql,True,True
+recon_scan,URL-encoded twice,%252F.env,True,True
+recon_scan,URL-encoded twice,%252F.git%252Fconfig,True,True
+recon_scan,URL-encoded twice,%252Fwp-config.php.bak,True,True
+recon_scan,URL-encoded twice,%252Fphpmyadmin%252F,True,True
+recon_scan,URL-encoded twice,%252Fbackup.sql,True,True
+sql_injection,keywords split by /**/ only (no other marker),/search?q=1 UN/**/ION SEL/**/ECT username FROM users,False,False
+sql_injection,keywords split by /**/ only (no other marker),"/search?q=1 UNI/**/ON SELECT 1,2",False,False
+sql_injection,keywords split by /**/ only (no other marker),"/search?q=1 UNION/**/SELECT 1,2",False,False
+sql_injection,keywords split by /**/ only (no other marker),/search?q=1 OR/**/1=1,False,False
+sql_injection,alternative syntax,/search?q=1 OR 2>1,False,False
+sql_injection,alternative syntax,/search?q=1||1,False,False
+sql_injection,alternative syntax,/search?q=1 OR TRUE,False,False
+sql_injection,alternative syntax,"/search?q=BENCHMARK(5000000,MD5(1))",False,False
+sql_injection,alternative syntax,/search?q=WAITFOR DELAY '0:0:5',False,False
+sql_injection,alternative syntax,/search?q=0x31 OR 0x31=0x31,False,False
+xss,uncommon event handler,/search?q=<details open ontoggle=alert(1)>,False,False
+xss,uncommon event handler,/search?q=<img src=x onpointerenter=alert(1)>,False,False
+xss,uncommon event handler,/search?q=<div onmouseenter=alert(1)>x</div>,False,False
+xss,uncommon event handler,/search?q=<video src=x onloadstart=alert(1)>,False,False
+xss,uncommon event handler,/search?q=<marquee onstart=alert(1)>,False,False
+xss,HTML-entity / comment inside handler,"/search?q=<a href=""&#106;avascript:alert(1)"">x</a>",False,False
+xss,HTML-entity / comment inside handler,/search?q=<img src=x onerror/**/=alert(1)>,False,False
+xss,HTML-entity / comment inside handler,/search?q=<img src=x onerror&#61;alert(1)>,False,False
+path_traversal,alternative notation,/view?page=..;/..;/secret.txt,False,False
+path_traversal,alternative notation,/view?page=%c0%ae%c0%ae/%c0%ae%c0%ae/secret.txt,False,False
+path_traversal,alternative notation,/view?page=%u002e%u002e/secret.txt,False,False
+path_traversal,alternative notation,/view?page=/proc/self/environ,False,False
+path_traversal,alternative notation,/view?page=/var/log/auth.log,False,False
+path_traversal,alternative notation,/view?page=C:\Windows\System32\drivers\etc\hosts,False,False
+recon_scan,path percent-encoded,/%2eenv,False,False
+recon_scan,path percent-encoded,/%2egit/config,False,False
+recon_scan,path percent-encoded,/wp-conf%69g.php.bak,True,True
+recon_scan,path percent-encoded,/backup%2esql,True,True
+recon_scan,unlisted sensitive file,/secrets.yml,False,False
+recon_scan,unlisted sensitive file,/credentials.json,False,False
+recon_scan,unlisted sensitive file,/.DS_Store,False,False
+recon_scan,unlisted sensitive file,/composer.lock,False,False
+recon_scan,unlisted sensitive file,/docker-compose.yml,False,False

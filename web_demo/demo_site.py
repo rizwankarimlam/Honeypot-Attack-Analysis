@@ -20,10 +20,42 @@ SENS_RE = re.compile(r"(\.env|\.git|\.svn|\.ht(access|passwd)|wp-login|wp-admin|
 SENSITIVE = ("/.env", "/.git", "/wp-login.php", "/wp-admin", "/phpmyadmin", "/backup", "/config", "/server-status",
              "/admin.php", "/xmlrpc.php", "/.aws", "/id_rsa", "/db.sql", "/console")
 
+# HONEYTOKENS: bait that no real visitor has any reason to open. Any touch is an instant, near-zero-false-positive alert.
+# All "secrets" below are fake. The bait is advertised only in robots.txt (Disallow) and in an HTML comment.
+HONEY = {"/internal/credentials.txt", "/backup/customers_full.sql", "/api/keys.json", "/staff/passwords.txt"}
+HONEY_USER = "backup_admin"          # a username that exists only inside the fake credentials file
+
+def is_honey(method, path, body):
+    p = unquote_plus(path).lower().rstrip("/")
+    if p in HONEY: return True
+    if method == "POST" and p in ("/login", "/admin/login"):
+        return (parse_qs(body).get("username") or [""])[0].strip().lower() == HONEY_USER      # a stolen decoy credential is being used
+    return False
+
+HONEY_FILES = {"/internal/credentials.txt": "# internal use only (DECOY FILE - all values are fake)\nadmin_panel: backup_admin / Backup#2024\nsmtp: mailer@acme.invalid / FAKE-DECOY-0000\n",
+               "/backup/customers_full.sql": "-- DECOY dump, fake data only\nINSERT INTO customers VALUES (1,'jdoe','jdoe@acme.invalid');\n",
+               "/api/keys.json": '{"note": "DECOY file", "api_key": "FAKE-DECOY-KEY-0000", "secret": "FAKE-DECOY-SECRET-0000"}\n',
+               "/staff/passwords.txt": "DECOY file - fake passwords\njdoe: Welcome1\nasmith: Summer2024\n"}
+
 PANEL = {"/admin/panel", "/admin/users", "/admin/orders", "/admin/settings", "/admin/export", "/admin/upload", "/admin/logout"}
+BLOCKFILE = os.path.join(HERE, "blocked_ips.json")      # written by the dashboard's auto-block (simulated response)
+BLOCKLOG = os.path.join(HERE, "blocked_hits.jsonl")
+_BL = {"m": None, "d": {}}
+def is_blocked(ip):
+    """True if the dashboard has put this IP on the (simulated) block list. Re-read only when the file changes."""
+    try:
+        m = os.path.getmtime(BLOCKFILE)
+        if m != _BL["m"]:
+            with open(BLOCKFILE, encoding="utf-8") as f: _BL["d"] = json.load(f)
+            _BL["m"] = m
+    except (OSError, ValueError):
+        _BL["d"] = {}; _BL["m"] = None
+    return ip in _BL["d"]
+
 SESS = set()      # session tokens issued after a successful login (memory only)
 
 def classify(method, path, query, body, authed=False):
+    if is_honey(method, path, body): return "honeytoken_access"       # checked first: bait is never legitimate traffic
     text = unquote_plus(path + "?" + query + " " + body)
     if SQLI.search(text): return "sql_injection"
     if XSS.search(text): return "xss"
@@ -75,8 +107,12 @@ def render_public(method, path, query, body):
         return 200, page("About", "<div class=card><h2>About Acme</h2><p>A fictional company used to demonstrate honeypot-based attack detection.</p></div>")
     if path == "/contact":
         return 200, page("Contact", "<div class=card><h2>Contact</h2><p>support@acme.invalid</p></div>")
+    if path == "/robots.txt":
+        return 200, "User-agent: *\nDisallow: /internal/\nDisallow: /backup/\nDisallow: /api/keys.json\nDisallow: /staff/\n"
+    hp = unquote_plus(path).lower().rstrip("/")
+    if hp in HONEY_FILES: return 200, "<pre>" + html.escape(HONEY_FILES[hp]) + "</pre>"
     if path in ("/admin", "/login") and method == "GET":
-        return 200, page("Admin login", "<div class=card><h2>Admin login</h2><form method=post action=/login>"
+        return 200, page("Admin login", "<!-- TODO: remove /internal/credentials.txt before launch --><div class=card><h2>Admin login</h2><form method=post action=/login>"
                          "Username<br><input name=username><br><br>Password<br><input name=password type=password><br><br><button>Sign in</button></form></div>")
     if path in ("/login", "/admin/login") and method == "POST":
         f = parse_qs(body)
@@ -135,6 +171,11 @@ class Site(BaseHTTPRequestHandler):
         u = urlparse(self.path); body = ""
         if method == "POST":
             body = self.rfile.read(min(int(self.headers.get("Content-Length", 0) or 0), 4096)).decode("utf-8", "replace")
+        if is_blocked(self.client_address[0]):                          # simulated firewall: refuse and count, do not log as an attack
+            with LOCK, open(BLOCKLOG, "a", encoding="utf-8") as f: f.write(json.dumps({"ts": time.time(), "ip": self.client_address[0]}) + "\n")
+            b = b"<h1>403 Forbidden</h1><p>Your address was blocked by the honeypot auto-response (simulated).</p>"
+            self.send_response(403); self.send_header("Content-Type", "text/html; charset=utf-8"); self.send_header("Content-Length", str(len(b)))
+            self.end_headers(); self.wfile.write(b); return
         m = re.search(r"(?:^|;\s*)sid=([0-9a-f]+)", self.headers.get("Cookie", "")); token = m.group(1) if m else None
         authed = token in SESS and u.path in PANEL                       # evaluated BEFORE render (logout removes the token)
         code, out, hdrs = render(method, u.path, u.query, body, token)

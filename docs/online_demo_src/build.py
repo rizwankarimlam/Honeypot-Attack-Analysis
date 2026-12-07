@@ -22,14 +22,14 @@ css = """.site{background:#f5f7fb;color:#1f2937;border-radius:8px;overflow:hidde
 </style>"""
 page = sub(page, "</style>", css)
 panels = """<div class=card style="margin-bottom:16px"><h2>Live demo: a honeypot lab in your browser</h2>
-<p class=note style="font-size:14px;margin:0">This page runs three cooperating parts entirely in your browser: <b>1)</b> a decoy website (Acme Shop), <b>2)</b> a separate attacker console that attacks it, and <b>3)</b> the honeypot dashboard below that detects and classifies every request. Try it: press <b>Full sweep</b> or <b>Post-login session</b>, or type your own attack in the website's address bar (for example <code>/search?q=' OR 1=1 --</code>). Nothing is sent over the network and no real system is attacked. Detection is rule-based (regular expressions), not machine learning. A planted weak login (<code>admin</code> / <code>admin123</code>) opens a fake admin panel. The full project (Cowrie SSH honeypot, ELK, ML evaluation on 222,767 real sessions) is on GitHub.</p></div>
+<p class=note style="font-size:14px;margin:0">This page runs three cooperating parts entirely in your browser: <b>1)</b> a decoy website (Acme Shop), <b>2)</b> a separate attacker console that attacks it, and <b>3)</b> the honeypot dashboard below that detects and classifies every request. Try it: press <b>Full sweep</b> or <b>Post-login session</b>, or type your own attack in the website's address bar (for example <code>/search?q=' OR 1=1 --</code>). Nothing is sent over the network and no real system is attacked. Detection is rule-based (regular expressions), not machine learning. Early-warning banners (brute force, successful login, activity inside the admin panel) appear at the top, alerts are mapped to OWASP Top 10 and MITRE ATT&amp;CK, and the dashboard can download a CSV or JSON report. A planted weak login (<code>admin</code> / <code>admin123</code>) opens a fake admin panel. The full project (Cowrie SSH honeypot, ELK, ML evaluation on 222,767 real sessions) is on GitHub.</p></div>
 <div class=row>
 <div class="card wide"><h2>1. Demo website (target)</h2>
 <div class=ab><input id=addr value="/" aria-label="address"><button class="abtn gr" id=go>Go</button><span class=note id=code></span></div>
 <div class=site id=site></div></div>
 <div class=card id=atkCard><h2>2. Attacker console (red team)</h2>
 <span class=kpi id=lt>-</span> <span class=note>&nbsp;distinct attack requests in the library &nbsp;(<span id=lb></span>)</span>
-<div style="margin:10px 0"><button class="abtn alt" data-run=sweep>Full sweep: send EVERY attack once</button><button class="abtn alt" data-run=postlogin>Post-login session</button></div>
+<div style="margin:10px 0"><button class="abtn alt" data-run=sweep>Full sweep: send EVERY attack once</button><button class="abtn alt" data-run=postlogin>Post-login session</button><button class="abtn alt" data-run=honey>Honeytoken hunt</button></div>
 <div style="margin:6px 0">Requests: <input id=n type=number value=30 min=1 max=5000 style="width:90px;padding:7px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)"></div>
 <div><button class=abtn data-run=scan>Path scan</button><button class=abtn data-run=brute>Login brute force</button><button class=abtn data-run=sqli>SQL injection</button><button class=abtn data-run=xss>XSS</button><button class=abtn data-run=trav>Path traversal</button><button class="abtn alt" data-run=mixed>Mixed</button></div>
 <div style="margin-top:10px" class=note>Manual request (you are the attacker):</div>
@@ -38,7 +38,10 @@ panels = """<div class=card style="margin-bottom:16px"><h2>Live demo: a honeypot
 <div style="margin-top:8px"><b>Progress:</b> <span id=prog>idle</span> &nbsp;<button class="abtn gr" id=rst>Reset all data</button></div>
 <pre id=alog>(no attack yet)</pre></div></div>
 """
-page = sub(page, "<main>\n", "<main>\n" + panels) if "<main>\n" in page else sub(page, "<main>", "<main>" + panels)
+page = sub(page, "<div id=wn></div>\n", "<div id=wn></div>\n" + panels)
+page = sub(page, "async function defGet(){return await (await fetch('/api/defense')).json()}", "async function defGet(){return defenseLocal()}")
+page = sub(page, "async function defPost(u){return await (await fetch(u,{method:'POST',headers:{'X-Demo':'1'}})).json()}", "async function defPost(u){return defensePostLocal(u)}")
+page = sub(page, "function exportReport(f){location.href='/api/export?fmt='+f+'&w='+$('w').value}", "function exportReport(f){exportReportLocal(f,+$('w').value)}")
 engine = open("engine.js").read().split("if(typeof module")[0].replace("</script>", "<\\/script>")
 page = sub(page, "<script>\nconst $=id=>", "<script>\n" + engine + "\n</script>\n<script>\n" + open("ui.js").read() + "\n</script>\n<script>\nconst $=id=>")
 open("index.html", "w", encoding="utf-8").write(page)

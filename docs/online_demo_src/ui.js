@@ -52,7 +52,7 @@ function manual(){
   const r=request($$("mm").value,$$("mp").value||"/",$$("mb").value,ATTACKER_UA,atkToken);if(r.token)atkToken=r.token;
   const t=r.page.blocks.map(b=>b.x||"").join(" ").slice(0,140);$$("mr").textContent="Response "+r.code+(r.redirect?" (redirect to "+r.redirect+")":"")+": "+t;refreshDash();
 }
-function resetAll(){EVENTS.length=0;SESS.clear();siteToken=null;atkToken=null;$$("prog").textContent="idle";atkLog(["(no attack yet)"]);$$("mr").textContent="";refreshDash();visit("GET","/");EVENTS.length=0;refreshDash()}
+function resetAll(){EVENTS.length=0;SESS.clear();DEF.blocked.clear();DEF.ignore.clear();DEF.autoblock=false;siteToken=null;atkToken=null;$$("prog").textContent="idle";atkLog(["(no attack yet)"]);$$("mr").textContent="";refreshDash();visit("GET","/");EVENTS.length=0;refreshDash()}
 window.addEventListener("DOMContentLoaded",()=>{
   $$("lt").textContent=LIB_TOTAL;$$("lb").textContent=Object.entries(LIB).map(e=>e[0]+": "+e[1].length).join(" | ");
   $$("go").onclick=()=>visit("GET",$$("addr").value||"/");$$("addr").onkeydown=e=>{if(e.key==="Enter")visit("GET",$$("addr").value||"/")};

@@ -6,6 +6,9 @@ cowrie_lab.json
 results_*/
 # runtime files
 web_events.jsonl
+blocked_ips.json
+blocked_hits.jsonl
+alerts_outbox.log
 __pycache__/
 *.pyc
 # pickled models (use the JSON export instead)
@@ -13,6 +16,7 @@ __pycache__/
 *.pkl
 # personal / secrets
 me.png
+telegram.json
 me.jpg
 .env
 .wslconfig

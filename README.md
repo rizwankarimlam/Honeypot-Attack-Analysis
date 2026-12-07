@@ -14,6 +14,13 @@ An end-to-end, reproducible pipeline that captures SSH attacks with a **Cowrie**
 * **Leakage-aware ML:** only information available *before any command is typed*; IP-grouped cross-validation plus a chronological split; macro-F1 against a majority baseline.
 * **Best result:** Extra Trees, macro-F1 **0.798** (majority baseline 0.151); drops to 0.668 on a chronological split (temporal drift).
 * **Negative results reported:** predicting post-login activity from pre-login features reaches only ROC-AUC 0.57 to 0.65.
+* **Early warning:** the dashboard raises per-IP warnings (brute force, successful login with a guessed password, activity inside the admin panel, exploitation attempts, scans).
+* **Standards mapping:** every alert is mapped (indicatively) to OWASP Top 10 (2021) and MITRE ATT&CK, and a CSV/JSON report can be downloaded from the dashboard.
+* **Honeytoken traps:** fake secret files (listed only in `robots.txt` and an HTML comment) raise an instant Critical alert when touched; reuse of the fake credential found in them is flagged too.
+* **Attacker profiles:** a per-IP risk score (0-100, transparent heuristic, not a trained model), a plain-language incident report, MITRE/OWASP tags and recommended actions.
+* **Telegram alerts (local version):** Critical and High warnings are sent to your own Telegram bot (de-duplicated, with a cooldown). Without a token, alerts are saved to `alerts_outbox.log`.
+* **Auto-block (simulated, opt-in):** an IP whose risk score reaches 70 is put on a block list and the demo site answers it with HTTP 403. No real firewall is touched.
+* **Detector stress test:** an evasion test shows what the rule-based web detector misses ([`docs/EVASION_TEST.md`](docs/EVASION_TEST.md)).
 
 Full tables and limitations: [`docs/RESULTS.md`](docs/RESULTS.md). Design: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
@@ -22,8 +29,8 @@ Full tables and limitations: [`docs/RESULTS.md`](docs/RESULTS.md). Design: [`doc
 src/        cowrie_parser.py, parse_all.py, download_cyberlab.py, honeypot_ml.py, compare_labels.py
 lab/        Docker lab (Cowrie + ELK + attacker simulator), live demo page, start/stop scripts (Windows)
 ml/         train_demo_model.py (exports the demo model to JSON), model_full.json
-web_demo/   decoy website + attacker console + dashboard (stdlib only, localhost)
-docs/       architecture, results, figures, index.html (browser live demo for GitHub Pages)
+web_demo/   decoy website + attacker console + dashboard + evasion_test.py (stdlib only, localhost)
+docs/       architecture, results, evasion test, figures, index.html (browser live demo for GitHub Pages)
 ```
 
 ## Quick start
@@ -45,7 +52,7 @@ python demo_site.py            # decoy website      http://localhost:8081
 python attacker_console.py     # attacker console   http://localhost:8082
 python web_dashboard.py        # honeypot dashboard http://localhost:8083
 ```
-On Windows you can double-click `start_web_demo.bat`. See [`web_demo/README.md`](web_demo/README.md).
+On Windows you can double-click `start_demo.py` (starts all three and opens the browser; close its window to stop) or use `start_web_demo.bat`. To stress-test the detection rules: `python evasion_test.py`. See [`web_demo/README.md`](web_demo/README.md).
 
 ### 3. SSH honeypot lab (Docker Desktop, 8 GB+ RAM)
 ```bash
@@ -73,7 +80,7 @@ Please cite the original authors if you reuse the data.
 * Labels are rule-based, so scores for `scan_only` and `brute_force` are close to definitional.
 * `tunnel_abuse` is hard to separate from `credential_check` from pre-login features alone (F1 0.244).
 * The Random Forest on the live demo page sees post-login behaviour, so it re-learns the labelling rules (circular); it is a demo, not a result.
-* The web demo detects attacks with regular expressions, not machine learning.
+* The web demo detects attacks with regular expressions, not machine learning. The evasion test shows they miss double-encoded, comment-split and alternative-syntax payloads and flag some benign text containing attack-like words.
 
 ## Future work
 Real internet deployment on a cloud VM with hardening, additional honeypot types (for example Dionaea), human-validated labels, drift-aware retraining, and mapping labels to MITRE ATT&CK techniques.
